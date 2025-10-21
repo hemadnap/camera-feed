@@ -1,0 +1,145 @@
+# Tauri + Vue Camera Feed Application
+
+## Project Overview
+A real-time camera feed processing desktop application built with Tauri (Rust backend) and Vue.js (frontend) for MacBook Pro M1. Features live camera streaming, multiple image filters, and performance optimization.
+
+## Architecture
+- **Frontend**: Vue 3 with TypeScript, Tailwind CSS
+- **Backend**: Rust with Tauri, nokhwa for camera access, imageproc for filters
+- **Performance**: Optimized for M1 MacBook Pro with adaptive FPS and filter limitations
+
+## Key Features
+- Live camera feed with real-time processing
+- Multiple image filters: grayscale, sepia, invert, blur, edge detection
+- Brightness and contrast adjustments
+- Resolution selection (160x120 to 1280x720)
+- JPEG quality control
+- Real-time FPS counter
+- Adaptive performance based on active filters
+- Automatic error recovery and timeout handling
+
+## File Structure
+```
+camera-feed/
+├── src/                          # Vue frontend
+│   ├── App.vue                   # Main UI component
+│   ├── main.ts                   # Vue app entry point
+│   └── style.css                 # Tailwind CSS imports
+├── src-tauri/                    # Rust backend
+│   ├── src/
+│   │   ├── main.rs              # Tauri main entry
+│   │   ├── lib.rs               # Tauri commands
+│   │   └── camera.rs            # Camera processing logic
+│   ├── Cargo.toml               # Rust dependencies
+│   └── tauri.conf.json          # Tauri configuration
+├── tailwind.config.js           # Tailwind CSS config with custom colors
+├── postcss.config.js            # PostCSS configuration
+├── package.json                 # Node.js dependencies
+└── vite.config.ts              # Vite build configuration
+```
+
+## Key Components
+
+### Backend (Rust)
+- **CameraProcessor**: Main camera handling class with singleton pattern
+- **ProcessingOptions**: Struct defining all filter and processing parameters
+- **Optimized filters**: In-place pixel manipulation for brightness/contrast
+- **Performance thresholds**: Smart filter skipping on large images
+- **Error handling**: Robust camera initialization and frame capture
+
+### Frontend (Vue)
+- **Reactive UI**: Real-time controls for all camera settings
+- **Debounced inputs**: Prevents overwhelming backend with rapid changes
+- **Adaptive FPS**: Automatically adjusts frame rate based on active filters
+- **Error recovery**: Automatic filter disabling on timeouts
+- **Performance tips**: User guidance for optimal settings
+
+## Performance Optimizations
+
+### Rust Backend
+- Default resolution: 320x240 (safe for all filters)
+- Brightness/contrast: Only process when values > 5.0
+- Heavy filters (blur, edge): Limited to ≤160x120 resolution
+- In-place pixel manipulation for 10x speed improvement
+- Early camera lock release to prevent blocking
+
+### Vue Frontend
+- 200ms debouncing on brightness/contrast sliders
+- 100ms debouncing on quality slider
+- 2-second timeout for frame capture
+- Adaptive FPS: 15fps base, 12.5fps with filters, 10fps with many filters
+- Automatic heavy filter disabling on timeout
+
+## Filter Performance Characteristics
+- **Fast**: Grayscale, Sepia, Invert, Quality (any resolution)
+- **Medium**: Brightness, Contrast (optimized algorithm)
+- **Slow**: Blur (≤160x120 only)
+- **Very Slow**: Edge Detection (≤160x120 only)
+
+## Custom Tailwind Colors
+```css
+primary: { 50: '#eff6ff', 500: '#3b82f6', 600: '#2563eb' }
+secondary: { 400: '#9ca3af', 500: '#6b7280', 600: '#4b5563' }
+success: { 500: '#10b981', 600: '#059669' }
+danger: { 500: '#ef4444', 600: '#dc2626' }
+warning: { 500: '#f59e0b', 600: '#d97706' }
+info: { 50: '#eff6ff', 200: '#bfdbfe', 500: '#3b82f6', 700: '#1d4ed8', 800: '#1e40af' }
+```
+
+## Development Commands
+```bash
+npm install                 # Install frontend dependencies
+npm run tauri dev          # Start development server
+npm run tauri build        # Build for production
+cargo check                # Check Rust code
+cargo build --release     # Build optimized Rust binary
+```
+
+## Key Dependencies
+
+### Rust (Cargo.toml)
+- `tauri`: Desktop app framework
+- `nokhwa`: Cross-platform camera access
+- `image`: Image processing and encoding
+- `imageproc`: Advanced image filters (Canny edge detection)
+- `base64`: Base64 encoding for web transport
+- `serde`: Serialization/deserialization
+
+### Node.js (package.json)
+- `vue`: Frontend framework
+- `@tauri-apps/api`: Tauri frontend bindings
+- `tailwindcss`: Utility-first CSS framework
+- `vite`: Build tool and dev server
+- `typescript`: Type safety
+
+## Performance Tips
+1. Use 320x240 or lower for heavy filters (blur, edge detection)
+2. Brightness/contrast work well at any resolution due to optimization
+3. Quality changes only affect encoding, not processing speed
+4. Multiple fast filters can be combined without significant impact
+5. App automatically recovers from processing timeouts
+
+## Known Limitations
+- Blur and edge detection disabled on images larger than 160x120
+- Camera initialization may take a few seconds on first start
+- Heavy filter combinations may reduce FPS automatically
+- Requires camera permissions on macOS
+
+## Future Enhancements
+- Additional filter types (sharpen, noise reduction)
+- Video recording capability
+- Multiple camera support
+- Real-time histogram display
+- Filter presets and saved configurations
+
+## Troubleshooting
+- **Camera not starting**: Check macOS camera permissions
+- **Filters freezing**: Reduce resolution or reset filters
+- **Low FPS**: Disable heavy filters or reduce resolution
+- **Port conflicts**: Kill processes using ports 1420/3000
+
+## Build Optimizations
+- Rust: Release mode with LTO enabled
+- Frontend: Tree-shaking and minification via Vite
+- Assets: Compressed and optimized for production
+- Bundle: Platform-specific optimizations for macOS

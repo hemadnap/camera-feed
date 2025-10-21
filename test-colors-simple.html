@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Color Test</title>
+    <style>
+        /* Test inline styles for comparison */
+        .test-red { background-color: #ef4444; }
+        .test-blue { background-color: #3b82f6; }
+        .test-green { background-color: #22c55e; }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#3b82f6',
+                        },
+                        danger: {
+                            400: '#f87171',
+                            500: '#ef4444',
+                        },
+                        success: {
+                            500: '#22c55e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl mb-4">Tailwind Color Test</h1>
+    
+    <h2 class="text-lg mb-2">Standard Tailwind Colors (should work):</h2>
+    <div class="bg-red-500 p-2 text-white rounded mb-2">bg-red-500</div>
+    <div class="bg-blue-500 p-2 text-white rounded mb-2">bg-blue-500</div>
+    <div class="bg-green-500 p-2 text-white rounded mb-2">bg-green-500</div>
+    
+    <h2 class="text-lg mb-2 mt-4">Custom Colors (testing):</h2>
+    <div class="bg-danger-400 p-2 text-white rounded mb-2">bg-danger-400</div>
+    <div class="bg-primary-500 p-2 text-white rounded mb-2">bg-primary-500</div>
+    <div class="bg-success-500 p-2 text-white rounded mb-2">bg-success-500</div>
+    
+    <h2 class="text-lg mb-2 mt-4">Inline CSS (for comparison):</h2>
+    <div class="test-red p-2 text-white rounded mb-2">test-red (inline CSS)</div>
+    <div class="test-blue p-2 text-white rounded mb-2">test-blue (inline CSS)</div>
+    <div class="test-green p-2 text-white rounded mb-2">test-green (inline CSS)</div>
+</body>
+</html>
